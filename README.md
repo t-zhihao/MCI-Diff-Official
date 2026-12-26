@@ -194,4 +194,4 @@ This note summarizes the updates incorporated into the revised manuscript (`v2`)
 - **Section 4.6 & LLM Specification**: Synchronized the Section 4.6 percentage summary with Figure 6 (`Real`, `Generated (LLM)`, and `Generated (No LLM)` distributions) and updated the LLM reference to `Llama-3.1-8B-Instruct` (Grattafiori et al., `arXiv:2407.21783`).
 - **Protocol Clarifications & Minor Fixes**: Clarified the AIBL 18-month external evaluation schedule, subject-level five-fold CV isolation, and preliminary pilot setup of Figure 1(b); added standard ADNI and AIBL data-use acknowledgements; and applied minor equation, figure-layout, and citation corrections.
 
-Please refer to the updated manuscript (`v2`) for the complete corrected tables and text.
+Please refer to the updated manuscript ([MCI-Diff_v2.pdf](MCI-Diff_v2.pdf)) for the complete corrected tables and text.
