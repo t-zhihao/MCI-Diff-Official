@@ -186,6 +186,12 @@ Every run automatically exports Stage 2 paired instruction-tuning records to `<o
 
 ---
 
-## Erratum
+## Revision Notes
 
-An erratum for the paper is forthcoming to correct an AUC calculation error and decimal-place rounding errors in the reported results. The revised paper and corrected tables will be updated here once released.
+This note summarizes the updates incorporated into the revised manuscript (`v2`) relative to the published version. **All main findings, rankings, and conclusions remain unchanged.**
+
+- **Tables 1 & 3 and Sections 4.2-4.3**: Recomputed single-split ROC-AUC values from continuous prediction probabilities (`y_score`) rather than thresholded binary predictions, and recomputed the five-fold CV block (Table 1) and ablation results (Table 3) under a unified single-checkpoint, single-threshold protocol per fold/split to resolve table-aggregation and summary-rounding discrepancies. Synchronized the `Improvement (%)` row, column-wise bolding, and corresponding text in Sections 4.2-4.3.
+- **Section 4.6 & LLM Specification**: Synchronized the Section 4.6 percentage summary with Figure 6 (`Real`, `Generated (LLM)`, and `Generated (No LLM)` distributions) and updated the LLM reference to `Llama-3.1-8B-Instruct` (Grattafiori et al., `arXiv:2407.21783`).
+- **Protocol Clarifications & Minor Fixes**: Clarified the AIBL 18-month external evaluation schedule, subject-level five-fold CV isolation, and preliminary pilot setup of Figure 1(b); added standard ADNI and AIBL data-use acknowledgements; and applied minor equation, figure-layout, and citation corrections.
+
+Please refer to the updated manuscript (`v2`) for the complete corrected tables and text.
