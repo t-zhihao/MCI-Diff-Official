@@ -47,7 +47,7 @@ class ConditionalTransformerDenoiser(nn.Module):
     """Predict the noise in one visit, hiding that visit in the context unconditionally."""
 
     def __init__(self, feature_dim: int = 512, num_timepoints: int = NUM_TIMEPOINTS,
-                 num_layers: int = 6, nhead: int = 8, dim_feedforward: int | None = None,
+                 num_layers: int = 4, nhead: int = 8, dim_feedforward: int | None = None,
                  dropout: float = 0.1):
         super().__init__()
         self.feature_dim = feature_dim

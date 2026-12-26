@@ -39,7 +39,7 @@ def test_configs_and_server_script_integrity():
     assert paper_cfg["diffusion"]["beta_start"] == pytest.approx(1e-4)
     assert paper_cfg["diffusion"]["beta_end"] == pytest.approx(0.02)
     assert paper_cfg["diffusion"]["feature_dim"] == 512
-    assert paper_cfg["diffusion"]["num_layers"] == 6
+    assert paper_cfg["diffusion"]["num_layers"] == 4
     assert paper_cfg["diffusion"]["nhead"] == 8
     assert paper_cfg["progressive_training"]["max_difficulty"] == 4
     assert paper_cfg["progressive_training"]["epochs_per_phase"] == 25

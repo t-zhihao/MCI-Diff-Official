@@ -545,7 +545,7 @@ def train_stage1_diffusion(
     denoiser = ConditionalTransformerDenoiser(
         feature_dim=feature_dim,
         num_timepoints=NUM_TIMEPOINTS,
-        num_layers=int(diff_cfg.get("num_layers", 6)),
+        num_layers=int(diff_cfg.get("num_layers", 4)),
         nhead=int(diff_cfg.get("nhead", 8)),
         dim_feedforward=int(diff_cfg.get("dim_feedforward", 4 * feature_dim)),
         dropout=float(diff_cfg.get("dropout", 0.1)),

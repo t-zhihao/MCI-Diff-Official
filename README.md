@@ -32,7 +32,7 @@ mci-diff/
 ├── pyproject.toml
 ├── requirements.txt
 ├── configs/
-│   ├── paper_default.yaml       # Paper defaults (T=40, D_max=4, N=20, L=6, d=512, LoRA lr=2e-5)
+│   ├── paper_default.yaml       # Paper defaults (T=40, D_max=4, N=20, L=4, d=512, LoRA lr=2e-5)
 │   ├── synthetic_smoke.yaml     # Fast end-to-end synthetic verification config
 │   └── server_gpu_demo.yaml     # Table-2-scale synthetic single-GPU benchmark config
 ├── mci_diff/
@@ -166,7 +166,7 @@ Select the Stage 2 backend via YAML (`compass.backend`) or CLI (`--compass-backe
 | `hf_lora` | HuggingFace CausalLM + PEFT LoRA instruction tuning (`AdamW`, `lr=2e-5`, `max_length=512`, `epochs=3`) | Default in `paper_default.yaml` (`meta-llama/Llama-3.1-8B-Instruct`); set `MCI_DIFF_LLM_PATH=/local/model/dir` for offline clusters; toggle SFT via `--run-hf-sft` / `--no-hf-sft` |
 | `openai_api` | Any OpenAI-compatible / vLLM / llama.cpp chat completions server | Configure `compass.openai_api.base_url` and `model`; reads credentials solely from the environment variable `OPENAI_API_KEY` |
 
-> **LLM Backbone Note:** The paper uses **LLaMA4-17B** (Section 4.6) for clinical plausibility evaluation. For single-GPU accessibility, the default configs point to `meta-llama/Llama-3.1-8B-Instruct`; larger backbones (including `meta-llama/Llama-4-Scout-17B-16E-Instruct`) can be plugged in directly via vLLM using the built-in `openai_api` backend without code changes.
+> **LLM Backbone Note:** The paper uses `meta-llama/Llama-3.1-8B-Instruct` for clinical plausibility evaluation (Section 4.6), matching the default in `configs/paper_default.yaml`. You can use alternative backbones via vLLM with the `openai_api` backend without changing the code.
 
 Every run automatically exports Stage 2 paired instruction-tuning records to `<output_dir>/compass/compass_train.jsonl`.
 

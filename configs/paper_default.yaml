@@ -67,12 +67,12 @@ classifier:
   use_class_weights: true
 
 diffusion:
-  # Paper Section 3.1 & Appendix Implementation Details + Fig 3 sensitivity peaks
+  # Diffusion denoiser (Sections 3.1 and 4.4)
   num_steps: 40               # T = 40
   beta_start: 1.0e-4          # Linear beta schedule [1e-4, 0.02]
   beta_end: 0.02
   feature_dim: 512            # d_model = 512
-  num_layers: 6               # L = 6 (Fig 3d peak; Appendix also notes 4)
+  num_layers: 4               # L = 4 (Section 4.4, Table 1 default)
   nhead: 8                    # 8 attention heads
   dim_feedforward: 2048       # 4 * d_model
   dropout: 0.1
@@ -112,7 +112,7 @@ compass:
   hf_lora:
     model_name_or_path: "meta-llama/Llama-3.1-8B-Instruct"  # Override offline via MCI_DIFF_LLM_PATH
     local_files_only: false
-    lr: 2.0e-5                # Paper Appendix: AdamW lr=2e-5
+    lr: 2.0e-5                # AdamW learning rate
     betas: [0.9, 0.999]
     batch_size: 8
     max_length: 512
