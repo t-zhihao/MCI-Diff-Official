@@ -1,0 +1,18 @@
+# Core runtime dependencies
+torch>=2.1.0
+numpy>=1.24.0
+scipy>=1.11.0
+scikit-learn>=1.3.0
+PyYAML>=6.0
+matplotlib>=3.7.0
+
+# Optional neuroimaging NIfTI I/O (graceful .npy fallback when absent)
+nibabel>=5.1.0
+
+# Optional HuggingFace LoRA SFT & local LLM inference
+transformers>=4.40.0
+peft>=0.10.0
+accelerate>=0.28.0
+
+# Testing
+pytest>=7.4.0

@@ -1,0 +1,137 @@
+# MCI-Diff — Paper defaults
+# Paper: "Diffusion with a Linguistic Compass: Steering the Generation of
+# Clinically Plausible Future sMRI Representations for Early MCI Conversion Prediction"
+
+experiment:
+  name: "mci_diff_paper_default"
+  seed: 42
+  output_dir: "outputs/paper_default"
+  device: "auto"
+
+data:
+  mode: "real"  # real | synthetic
+  raw_root: "data/raw"
+  cleaned_dir: "outputs/paper_default/cleaned"
+  feature_cache_dir: "outputs/paper_default/features"
+  use_preextracted_features: false
+  preextracted_dir: null
+  cohorts:
+    train_cohort: "ADNI-1"
+    test_cohort: "ADNI-2"
+    external_cohort: "AIBL"
+  timepoints_months: [0, 6, 12, 18, 24, 36]
+  conversion_horizon_months: 36
+  visit_tolerance_months: 3.0
+  min_visits_per_patient: 1
+  require_baseline: true
+  cv_folds: 5
+  preprocessing:
+    mode: "real"  # real | dry_run | python_fallback
+    target_shape: [96, 112, 96]
+    template_space: "MNI152"
+    freesurfer_version: "7.4.1"
+  synthetic:
+    # Matches the demographics in Table 2 of the paper:
+    # ADNI-1: 167 pMCI + 226 sMCI = 393
+    # ADNI-2: 38 pMCI + 239 sMCI = 277
+    # AIBL: 17 pMCI + 93 sMCI = 110
+    adni1_pmci: 167
+    adni1_smci: 226
+    adni2_pmci: 38
+    adni2_smci: 239
+    aibl_pmci: 17
+    aibl_smci: 93
+    volume_shape: [32, 32, 32]
+    inject_messy_rows: true
+
+hfcn:
+  feature_dim: 512
+  base_channels: 16
+  epochs: 40
+  batch_size: 16
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  dropout: 0.1
+
+classifier:
+  # Cross-sectional HFCN and Longitudinal HFCN+ (Transformer)
+  d_model: 512
+  nhead: 8
+  num_layers: 2
+  dim_feedforward: 1024
+  dropout: 0.1
+  epochs: 60
+  batch_size: 32
+  lr: 1.0e-4
+  weight_decay: 1.0e-4
+  use_class_weights: true
+
+diffusion:
+  # Paper Section 3.1 & Appendix Implementation Details + Fig 3 sensitivity peaks
+  num_steps: 40               # T = 40
+  beta_start: 1.0e-4          # Linear beta schedule [1e-4, 0.02]
+  beta_end: 0.02
+  feature_dim: 512            # d_model = 512
+  num_layers: 6               # L = 6 (Fig 3d peak; Appendix also notes 4)
+  nhead: 8                    # 8 attention heads
+  dim_feedforward: 2048       # 4 * d_model
+  dropout: 0.1
+
+progressive_training:
+  # Algorithm 1: Progressive Multi-Task Sequence Reconstruction Training
+  # 4 difficulty levels x 2 phases x 25 epochs_per_phase = 200 total epochs
+  max_difficulty: 4           # D_max = 4
+  epochs_per_phase: 25
+  total_epochs: 200
+  batch_size: 32
+  grad_accum_steps: 2         # Effective batch size = 64
+  lr: 1.0e-4
+  betas: [0.9, 0.999]
+  warmup_ratio: 0.1
+  weight_decay: 1.0e-4
+  use_interpolation_task: true
+  use_interpolation_aug: true
+  use_extrapolation_task: true
+  use_extrapolation_aug: true
+
+compass:
+  # Stage 2: Linguistic Compass & Algorithm 2 Clinical Plausibility Sampling
+  backend: "hf_lora"          # surrogate | hf_lora | openai_api
+  num_candidates: 20          # N = 20 (Fig 3c peak)
+  use_llm_guidance: true
+  use_feature_adaptation: true
+  adapter:
+    num_bins: 64
+    n_tokens: 32
+    strategy: "quantile"
+  surrogate:
+    hidden_dim: 256
+    epochs: 50
+    batch_size: 32
+    lr: 1.0e-3
+  hf_lora:
+    model_name_or_path: "meta-llama/Llama-3.1-8B-Instruct"  # Override offline via MCI_DIFF_LLM_PATH
+    local_files_only: false
+    lr: 2.0e-5                # Paper Appendix: AdamW lr=2e-5
+    betas: [0.9, 0.999]
+    batch_size: 8
+    max_length: 512
+    epochs: 3
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    export_jsonl: true
+    run_sft: true
+  openai_api:
+    base_url: "http://localhost:8000/v1"
+    model: "Llama-3.1-8B-Instruct"
+    api_key_env: "OPENAI_API_KEY"
+    timeout_seconds: 30
+    max_retries: 2
+
+evaluation:
+  run_adni_split: true
+  run_aibl_external: true
+  run_5fold_cv: true
+  save_plots: true
+  tsne_perplexity: 15

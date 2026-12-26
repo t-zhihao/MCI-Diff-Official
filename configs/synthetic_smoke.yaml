@@ -1,0 +1,130 @@
+# Fast End-to-End Synthetic Smoke Configuration
+# Exercises every stage (raw synthesis -> CohortCleaner + FreeSurferParser ->
+# 3D HFCN extraction -> Cross-sectional/Oracle baselines -> Stage 1 Alg. 1 ->
+# Stage 2 Compass + Alg. 2 -> ADNI-2 / AIBL / 5-fold CV + diagnostic PNGs)
+# in under ~1-2 minutes on a single GPU.
+
+experiment:
+  name: "mci_diff_synthetic_smoke"
+  seed: 42
+  output_dir: "outputs/synthetic_smoke"
+  device: "auto"
+
+data:
+  mode: "synthetic"
+  raw_root: "outputs/synthetic_smoke/raw_synthetic"
+  cleaned_dir: "outputs/synthetic_smoke/cleaned"
+  feature_cache_dir: "outputs/synthetic_smoke/features"
+  use_preextracted_features: false
+  preextracted_dir: null
+  cohorts:
+    train_cohort: "ADNI-1"
+    test_cohort: "ADNI-2"
+    external_cohort: "AIBL"
+  timepoints_months: [0, 6, 12, 18, 24, 36]
+  conversion_horizon_months: 36
+  visit_tolerance_months: 3.0
+  min_visits_per_patient: 1
+  require_baseline: true
+  cv_folds: 5
+  preprocessing:
+    mode: "python_fallback"
+    target_shape: [32, 32, 32]
+    template_space: "MNI152"
+    freesurfer_version: "7.4.1"
+  synthetic:
+    adni1_pmci: 24
+    adni1_smci: 30
+    adni2_pmci: 12
+    adni2_smci: 20
+    aibl_pmci: 10
+    aibl_smci: 18
+    volume_shape: [32, 32, 32]
+    inject_messy_rows: true
+
+hfcn:
+  feature_dim: 64
+  base_channels: 8
+  epochs: 4
+  batch_size: 16
+  lr: 5.0e-4
+  weight_decay: 1.0e-4
+  dropout: 0.1
+
+classifier:
+  d_model: 64
+  nhead: 4
+  num_layers: 2
+  dim_feedforward: 128
+  dropout: 0.1
+  epochs: 12
+  batch_size: 16
+  lr: 5.0e-4
+  weight_decay: 1.0e-4
+  use_class_weights: true
+
+diffusion:
+  num_steps: 12
+  beta_start: 1.0e-4
+  beta_end: 0.02
+  feature_dim: 64
+  num_layers: 2
+  nhead: 4
+  dim_feedforward: 256
+  dropout: 0.1
+
+progressive_training:
+  max_difficulty: 3
+  epochs_per_phase: 3
+  total_epochs: 18
+  batch_size: 16
+  grad_accum_steps: 1
+  lr: 5.0e-4
+  betas: [0.9, 0.999]
+  warmup_ratio: 0.1
+  weight_decay: 1.0e-4
+  use_interpolation_task: true
+  use_interpolation_aug: true
+  use_extrapolation_task: true
+  use_extrapolation_aug: true
+
+compass:
+  backend: "surrogate"
+  num_candidates: 8
+  use_llm_guidance: true
+  use_feature_adaptation: true
+  adapter:
+    num_bins: 32
+    n_tokens: 16
+    strategy: "quantile"
+  surrogate:
+    hidden_dim: 128
+    epochs: 15
+    batch_size: 16
+    lr: 1.0e-3
+  hf_lora:
+    model_name_or_path: "meta-llama/Llama-3.1-8B-Instruct"  # Override offline via MCI_DIFF_LLM_PATH
+    local_files_only: false
+    lr: 2.0e-5
+    betas: [0.9, 0.999]
+    batch_size: 4
+    max_length: 512
+    epochs: 1
+    lora_r: 8
+    lora_alpha: 16
+    lora_dropout: 0.05
+    export_jsonl: true
+    run_sft: false
+  openai_api:
+    base_url: "http://localhost:8000/v1"
+    model: "Llama-3.1-8B-Instruct"
+    api_key_env: "OPENAI_API_KEY"
+    timeout_seconds: 30
+    max_retries: 2
+
+evaluation:
+  run_adni_split: true
+  run_aibl_external: true
+  run_5fold_cv: true
+  save_plots: true
+  tsne_perplexity: 10

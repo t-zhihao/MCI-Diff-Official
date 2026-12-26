@@ -1,0 +1,131 @@
+# Server GPU Demo Configuration (Single-GPU Table-2-Scale Synthetic Benchmark)
+# Full Table-2-scale synthetic benchmark with exact paper diffusion schedule
+# (T=40, D_max=4, N=20, L=6, nhead=8) plus HF LoRA instruction-tuning JSONL export
+# and optional Llama-3.1-8B-Instruct LoRA SFT smoke hook.
+
+experiment:
+  name: "mci_diff_server_gpu_demo"
+  seed: 42
+  output_dir: "outputs/server_gpu_demo"
+  device: "cuda"
+
+data:
+  mode: "synthetic"
+  raw_root: "outputs/server_gpu_demo/raw_synthetic"
+  cleaned_dir: "outputs/server_gpu_demo/cleaned"
+  feature_cache_dir: "outputs/server_gpu_demo/features"
+  use_preextracted_features: false
+  preextracted_dir: null
+  cohorts:
+    train_cohort: "ADNI-1"
+    test_cohort: "ADNI-2"
+    external_cohort: "AIBL"
+  timepoints_months: [0, 6, 12, 18, 24, 36]
+  conversion_horizon_months: 36
+  visit_tolerance_months: 3.0
+  min_visits_per_patient: 1
+  require_baseline: true
+  cv_folds: 5
+  preprocessing:
+    mode: "python_fallback"
+    target_shape: [32, 32, 32]
+    template_space: "MNI152"
+    freesurfer_version: "7.4.1"
+  synthetic:
+    # Cohort sizes from Table 2 of the paper
+    adni1_pmci: 167
+    adni1_smci: 226
+    adni2_pmci: 38
+    adni2_smci: 239
+    aibl_pmci: 17
+    aibl_smci: 93
+    volume_shape: [32, 32, 32]
+    inject_messy_rows: true
+
+hfcn:
+  feature_dim: 256
+  base_channels: 16
+  epochs: 15
+  batch_size: 32
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  dropout: 0.1
+
+classifier:
+  d_model: 256
+  nhead: 8
+  num_layers: 2
+  dim_feedforward: 512
+  dropout: 0.1
+  epochs: 30
+  batch_size: 32
+  lr: 3.0e-4
+  weight_decay: 1.0e-4
+  use_class_weights: true
+
+diffusion:
+  num_steps: 40
+  beta_start: 1.0e-4
+  beta_end: 0.02
+  feature_dim: 256
+  num_layers: 6
+  nhead: 8
+  dim_feedforward: 1024
+  dropout: 0.1
+
+progressive_training:
+  max_difficulty: 4
+  epochs_per_phase: 10
+  total_epochs: 80
+  batch_size: 32
+  grad_accum_steps: 2
+  lr: 1.0e-4
+  betas: [0.9, 0.999]
+  warmup_ratio: 0.1
+  weight_decay: 1.0e-4
+  use_interpolation_task: true
+  use_interpolation_aug: true
+  use_extrapolation_task: true
+  use_extrapolation_aug: true
+
+compass:
+  backend: "surrogate"          # Switch to "hf_lora" via CLI --compass-backend hf_lora for local LLM SFT
+  num_candidates: 20
+  use_llm_guidance: true
+  use_feature_adaptation: true
+  adapter:
+    num_bins: 64
+    n_tokens: 32
+    strategy: "quantile"
+  surrogate:
+    hidden_dim: 256
+    epochs: 40
+    batch_size: 32
+    lr: 1.0e-3
+  hf_lora:
+    model_name_or_path: "meta-llama/Llama-3.1-8B-Instruct"  # Override offline via MCI_DIFF_LLM_PATH
+    local_files_only: false
+    lr: 2.0e-5
+    betas: [0.9, 0.999]
+    batch_size: 8
+    max_length: 512
+    epochs: 1
+    max_train_samples: 64       # Optional smoke cap; set null for full SFT
+    lora_r: 16
+    lora_alpha: 32
+    lora_dropout: 0.05
+    export_jsonl: true
+    run_sft: false
+  openai_api:
+    base_url: "http://localhost:8000/v1"
+    model: "Llama-3.1-8B-Instruct"
+    api_key_env: "OPENAI_API_KEY"
+    timeout_seconds: 30
+    max_retries: 2
+
+evaluation:
+  run_adni_split: true
+  run_aibl_external: true
+  run_5fold_cv: true
+  save_plots: true
+  tsne_perplexity: 20

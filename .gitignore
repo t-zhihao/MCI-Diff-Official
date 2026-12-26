@@ -1,0 +1,29 @@
+# Data, artifacts, and model weights
+/data/
+/outputs/
+/checkpoints/
+*.pt
+*.pth
+*.safetensors
+*.nii
+*.nii.gz
+*.npz
+
+# Local environments and overrides
+/.venv/
+/.tmp/
+.env
+.env.local
+
+# Python & tooling caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+build/
+dist/
+
+# OS metadata
+.DS_Store
